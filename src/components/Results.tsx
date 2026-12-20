@@ -53,7 +53,7 @@ export function Results({ onBack, onNewJourney }: { onBack: () => void; onNewJou
       <div className="results-bg"><SceneCanvas scene="starhill" phase={1} motion={!s.settings.reduceMotion} showChar={false} /></div>
       <div className="results-scroll">
         <header className="r-head reveal">
-          <p className="ch-tag">✦ ✦ ✦</p>
+          <p className="ch-tag sparkles"><PixelIcon icon="sparkle" size={32} /><PixelIcon icon="star" size={32} /><PixelIcon icon="sparkle" size={32} /></p>
           <h1>{t('resultTitle')}</h1>
           <p>{t('resultSub', { n: r.answered })}</p>
           {r.answered < 15 && <p className="deep-note">{t('notEnough')}</p>}
@@ -61,7 +61,7 @@ export function Results({ onBack, onNewJourney }: { onBack: () => void; onNewJou
 
         <section className="hero-card pxbox reveal" style={{ ['--c' as any]: r.color.color }}>
           <p className="lbl">{t('archetype')}</p>
-          <PixelIcon glyph={r.archetypes[0].icon} size={88} />
+          <PixelIcon icon={r.archetypes[0].icon} size={88} />
           <h2>{l(r.archetypes[0].name)}</h2>
           <p className="big">{l(r.archetypes[0].desc)}</p>
           <p className="power"><span>{t('quietPower')}</span>{l(r.archetypes[0].power)}</p>
@@ -72,7 +72,7 @@ export function Results({ onBack, onNewJourney }: { onBack: () => void; onNewJou
           {cards.map(([label, item, kind], i) => (
             <article key={label} className="r-card pxbox reveal" style={{ animationDelay: `${0.08 * i}s` }}>
               <p className="lbl">{label}</p>
-              {kind === 'color' ? <span className="r-swatch" style={{ background: item.color }} /> : <PixelIcon glyph={item.icon} size={56} />}
+              {kind === 'color' ? <span className="r-swatch" style={{ background: item.color }} /> : <PixelIcon icon={item.icon} size={56} />}
               <h3>{l(item.name)}</h3>
               <p>{l(item.desc)}</p>
             </article>))}
@@ -89,7 +89,7 @@ export function Results({ onBack, onNewJourney }: { onBack: () => void; onNewJou
         <div className="r-two">
           <section className="r-section pxbox reveal">
             <h3>{t('strengths')}</h3>
-            <ul className="stars-ul">{r.strengths.map((x, i) => <li key={i}>{l(x)}</li>)}</ul>
+            <ul className="stars-ul">{r.strengths.map((x, i) => <li key={i}><PixelIcon icon="star" size={16} />{l(x)}</li>)}</ul>
           </section>
           {r.favorites.length > 0 && <section className="r-section pxbox reveal">
             <h3>{t('favorites')}</h3>
@@ -99,16 +99,16 @@ export function Results({ onBack, onNewJourney }: { onBack: () => void; onNewJou
 
         {r.insights.length > 0 && <section className="r-section pxbox reveal">
           <h3>{t('unique')}</h3>
-          <ul className="stars-ul">{r.insights.map((x, i) => <li key={i}>{l(x)}</li>)}</ul>
+          <ul className="stars-ul">{r.insights.map((x, i) => <li key={i}><PixelIcon icon="sparkle" size={16} />{l(x)}</li>)}</ul>
         </section>}
 
         {(pixels || s.activities.bouquet?.done || theme || weather || world) && <section className="r-section pxbox reveal creations">
           {pixels && <div className="mini-home">{pixels.map((c, i) => <i key={i} style={{ background: c || 'transparent' }} />)}</div>}
           {s.activities.bouquet?.done && <BouquetMini picks={s.activities.bouquet.picks} wrap={s.activities.bouquet.wrap} />}
           <div className="creation-notes">
-            {world && <p>🪐 <b>{world.name || t('worldNamePlaceholder')}</b></p>}
-            {weather && <p>{weather.icon} {l(weather.label)}</p>}
-            {theme && <p>🎼 {theme.name || t('trackPlaceholder')}</p>}
+            {world && <p><PixelIcon icon="planet" size={16} /> <b>{world.name || t('worldNamePlaceholder')}</b></p>}
+            {weather && <p><PixelIcon icon={weather.icon} size={16} /> {l(weather.label)}</p>}
+            {theme && <p><PixelIcon icon="music" size={16} /> {theme.name || t('trackPlaceholder')}</p>}
           </div>
         </section>}
 
@@ -122,10 +122,10 @@ export function Results({ onBack, onNewJourney }: { onBack: () => void; onNewJou
           <div className="row gap wrap center">
             {editing
               ? <Btn kind="primary" onClick={() => { dispatch({ type: 'finalLetter', letter: { ...letter, [lang]: draft } }); setEditing(false); flash('saved'); }}>{t('saveLetter')}</Btn>
-              : <Btn onClick={() => { setDraft(letter[lang]); setEditing(true); }}>✏️ {t('editLetter')}</Btn>}
-            <Btn kind="soft" onClick={() => { dispatch({ type: 'finalLetter', letter: generated }); setEditing(false); }}>↺ {t('resetLetter')}</Btn>
-            <Btn kind="soft" onClick={() => copyText(letter[lang]).then(ok => ok && flash('letter'))}>{copied === 'letter' ? t('copied') : '📋 ' + t('copyLetter')}</Btn>
-            {canDownload && <Btn kind="soft" onClick={() => saveFile(lang === 'th' ? 'จดหมายถึงคุณ.txt' : 'A Little Piece of You - letter.txt', letter[lang])}>⬇ {t('download')}</Btn>}
+              : <Btn onClick={() => { setDraft(letter[lang]); setEditing(true); }}><PixelIcon icon="pencil" size={16} /> {t('editLetter')}</Btn>}
+            <Btn kind="soft" onClick={() => { dispatch({ type: 'finalLetter', letter: generated }); setEditing(false); }}><PixelIcon icon="refresh" size={16} /> {t('resetLetter')}</Btn>
+            <Btn kind="soft" onClick={() => copyText(letter[lang]).then(ok => ok && flash('letter'))}>{copied === 'letter' ? t('copied') : <><PixelIcon icon="copy" size={16} /> {t('copyLetter')}</>}</Btn>
+            {canDownload && <Btn kind="soft" onClick={() => saveFile(lang === 'th' ? 'จดหมายถึงคุณ.txt' : 'A Little Piece of You - letter.txt', letter[lang])}><PixelIcon icon="download" size={16} /> {t('download')}</Btn>}
           </div>
           {copied === 'saved' && <p className="saved-note center">{t('letterSaved')}</p>}
         </section>
@@ -135,9 +135,9 @@ export function Results({ onBack, onNewJourney }: { onBack: () => void; onNewJou
           {card && <img src={card} className="share-card" alt={t('shareCard')} />}
           <p className="hint">{t('shareCardHint')}</p>
           <div className="row gap wrap center">
-            <Btn kind="soft" onClick={() => copyText(summary()).then(ok => ok && flash('sum'))}>{copied === 'sum' ? t('copied') : '📋 ' + t('copySummary')}</Btn>
-            {canDownload && card && <Btn kind="soft" onClick={() => saveFile('A Little Piece of You.png', card)}>⬇ {t('download')}</Btn>}
-            {!inFrame && 'share' in navigator && <Btn kind="soft" onClick={() => (navigator as any).share({ title: t('resultTitle'), text: summary() }).catch(() => {})}>↗ {t('share')}</Btn>}
+            <Btn kind="soft" onClick={() => copyText(summary()).then(ok => ok && flash('sum'))}>{copied === 'sum' ? t('copied') : <><PixelIcon icon="copy" size={16} /> {t('copySummary')}</>}</Btn>
+            {canDownload && card && <Btn kind="soft" onClick={() => saveFile('A Little Piece of You.png', card)}><PixelIcon icon="download" size={16} /> {t('download')}</Btn>}
+            {!inFrame && 'share' in navigator && <Btn kind="soft" onClick={() => (navigator as any).share({ title: t('resultTitle'), text: summary() }).catch(() => {})}><PixelIcon icon="share" size={16} /> {t('share')}</Btn>}
           </div>
         </section>
 
@@ -170,7 +170,7 @@ async function renderCard(r: ResultData, lang: 'en' | 'th', _n: number): Promise
   const font = (px: number, w = 600) => `${w} ${px}px "Pixelify Sans","Mali",sans-serif`;
   g.textAlign = 'center'; g.fillStyle = '#fff6e0';
   g.font = font(40, 700); g.fillText(lang === 'th' ? 'เศษเสี้ยวเล็ก ๆ ของคุณ' : 'A Little Piece of You', Wc / 2, 70);
-  const ai = await loadImg(pixelIconURL(r.archetypes[0].icon ?? '✨') ?? ''); if (ai.width) g.drawImage(ai, Wc / 2 - 60, 100, 120, 120);
+  const ai = await loadImg(pixelIconURL(r.archetypes[0].icon ?? 'sparkle') ?? ''); if (ai.width) g.drawImage(ai, Wc / 2 - 60, 100, 120, 120);
   g.font = font(34, 700); g.fillStyle = r.color.color ?? '#ffd98a'; g.fillText(r.archetypes[0].name[lang], Wc / 2, 268);
   // border
   g.fillStyle = '#fff6e0'; [[0, 0, Wc, 8], [0, Hc - 8, Wc, 8], [0, 0, 8, Hc], [Wc - 8, 0, 8, Hc]].forEach(([x, y, w, h]) => g.fillRect(x, y, w, h));

@@ -8,7 +8,7 @@ import { useStore } from '../engine/store';
 import { useI18n } from '../i18n';
 import { audio } from '../audio/AudioManager';
 import { SceneCanvas } from './SceneCanvas';
-import { Btn, PixelIcon, Typewriter } from './ui';
+import { Btn, PixelIcon, Typewriter, Tri } from './ui';
 import { INTERACTIONS } from './interactions/Interactions';
 import { flowerIcon } from '../scenes/sprites';
 
@@ -117,9 +117,9 @@ export function ChapterPlayer({ chId, onExit, onNextChapter, onFinale, openActiv
                 {n && <Typewriter key={`${step.id}-${line}-${typed}`} text={l(n.lines[line])} speed={typed ? 'instant' : s.settings.textSpeed} onDone={() => setTyped(true)} />}
               </p>
               <div className="dialog-nav">
-                <button className="tiny" onClick={e => { e.stopPropagation(); prev(); }} disabled={idx === 0 && line === 0} aria-label={t('previous')}>◀</button>
+                <button className="tiny" onClick={e => { e.stopPropagation(); prev(); }} disabled={idx === 0 && line === 0} aria-label={t('previous')}><Tri d="left" /></button>
                 <span className="dots">{n?.lines.map((_, i) => <i key={i} className={i <= line ? 'on' : ''} />)}</span>
-                <span className={'more ' + (typed ? 'blink' : '')}>▼</span>
+                <span className={'more ' + (typed ? 'blink' : '')}><Tri d="down" /></span>
               </div>
             </div>
           );
@@ -134,7 +134,7 @@ export function ChapterPlayer({ chId, onExit, onNextChapter, onFinale, openActiv
             <div className="row center gap wrap">
               <Btn kind="ghost" onClick={onExit} sound="back">{t('backToJourney')}</Btn>
               {ch.num === 20 ? <Btn kind="primary" onClick={onFinale} sound="select">{t('toResult')}</Btn>
-                : nextCh && <Btn kind="primary" onClick={() => onNextChapter(nextCh.id)} sound="select">{t('nextChapter')} ▶</Btn>}
+                : nextCh && <Btn kind="primary" onClick={() => onNextChapter(nextCh.id)} sound="select">{t('nextChapter')} <Tri /></Btn>}
             </div>
           </div>
         )}
@@ -151,13 +151,13 @@ export function ChapterPlayer({ chId, onExit, onNextChapter, onFinale, openActiv
               </div>
               <h2 className="prompt">{l(q.prompt)}</h2>
               {q.hint && <p className="hint">{l(q.hint)}</p>}
-              {q.deep && <p className="deep-note">🌙 {t('optionalNote')}</p>}
+              {q.deep && <p className="deep-note"><PixelIcon icon="moon" size={16} /> {t('optionalNote')}</p>}
               <div className="interaction"><Comp q={q} value={s.answers[q.id]} onChange={answer} /></div>
               <div className="q-foot">
-                <Btn kind="ghost" onClick={prev} disabled={idx === 0} sound={null}>◀ {t('previous')}</Btn>
+                <Btn kind="ghost" onClick={prev} disabled={idx === 0} sound={null}><Tri d="left" /> {t('previous')}</Btn>
                 <span className="grow" />
                 <Btn kind="soft" onClick={skip} sound={null}>{t('skip')}</Btn>
-                <Btn kind="primary" onClick={next} sound={null}>{t('next')} ▶</Btn>
+                <Btn kind="primary" onClick={next} sound={null}>{t('next')} <Tri /></Btn>
               </div>
             </div>
           );
@@ -168,14 +168,14 @@ export function ChapterPlayer({ chId, onExit, onNextChapter, onFinale, openActiv
             <div className="qview offer">
               <span className="ch-tag">{t('activityOffer')}</span>
               <div className="offer-card pxbox">
-                <PixelIcon glyph={a.icon} size={72} />
+                <PixelIcon icon={a.icon} size={72} />
                 <h2>{l(a.title)}</h2>
                 <p>{l(a.desc)}</p>
                 {done && <p className="done-mark">✓ {t('finished')}</p>}
               </div>
               <p className="hint">{t('activityOfferHint')}</p>
               <div className="q-foot">
-                <Btn kind="ghost" onClick={prev} sound={null}>◀ {t('previous')}</Btn>
+                <Btn kind="ghost" onClick={prev} sound={null}><Tri d="left" /> {t('previous')}</Btn>
                 <span className="grow" />
                 <Btn kind="soft" onClick={next} sound={null}>{done ? t('next') : t('maybeLater')}</Btn>
                 <Btn kind="primary" onClick={() => openActivity(a.id)} sound="select">{done ? t('open') : t('tryIt')}</Btn>

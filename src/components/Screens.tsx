@@ -7,7 +7,7 @@ import { COLLECT_FLOWERS } from '../content/collectibles';
 import { NARR_BY_ID } from '../content/narratives';
 import { SCENES, sceneThumb } from '../scenes';
 import { SceneCanvas } from './SceneCanvas';
-import { Btn, Confirm, Modal, PixelIcon, Typewriter } from './ui';
+import { Btn, Confirm, Modal, PixelIcon, Typewriter, Tri } from './ui';
 import { FlowerImg } from './activities/ActivitiesB';
 import { audio } from '../audio/AudioManager';
 
@@ -29,11 +29,11 @@ export function Hud({ title, onMap, onJournal, onSettings, showMap = true }: { t
     <header className="hud">
       <div className="hud-title">{title}</div>
       <nav className="hud-btns">
-        {showMap && onMap && <button onClick={() => { audio.sfx('page'); onMap(); }} title={t('map')} aria-label={t('map')}><PixelIcon glyph="🗺️" size={22} /><span>{t('map')}</span></button>}
-        <button onClick={() => { audio.sfx('page'); onJournal(); }} title={t('journal')} aria-label={t('journal')}><PixelIcon glyph="📔" size={22} /><span>{t('journal')}</span></button>
-        <button onClick={() => { audio.init(); dispatch({ type: 'settings', patch: { muted: !muted } }); }} title={muted ? t('musicOff') : t('musicOn')} aria-label={muted ? t('musicOff') : t('musicOn')} aria-pressed={!muted}><PixelIcon glyph={muted ? '🔇' : '🎵'} size={22} /></button>
+        {showMap && onMap && <button onClick={() => { audio.sfx('page'); onMap(); }} title={t('map')} aria-label={t('map')}><PixelIcon icon="map" size={22} /><span>{t('map')}</span></button>}
+        <button onClick={() => { audio.sfx('page'); onJournal(); }} title={t('journal')} aria-label={t('journal')}><PixelIcon icon="journal" size={22} /><span>{t('journal')}</span></button>
+        <button onClick={() => { audio.init(); dispatch({ type: 'settings', patch: { muted: !muted } }); }} title={muted ? t('musicOff') : t('musicOn')} aria-label={muted ? t('musicOff') : t('musicOn')} aria-pressed={!muted}><PixelIcon icon={muted ? 'mute' : 'music'} size={22} /></button>
         <LangToggle compact />
-        <button onClick={() => { audio.sfx('click'); onSettings(); }} title={t('settings')} aria-label={t('settings')}><PixelIcon glyph="⚙️" size={22} /></button>
+        <button onClick={() => { audio.sfx('click'); onSettings(); }} title={t('settings')} aria-label={t('settings')}><PixelIcon icon="gear" size={22} /></button>
       </nav>
     </header>
   );
@@ -50,18 +50,18 @@ export function Intro({ onStart, hasSave, onFragment, onChar }: { onStart: () =>
   return (
     <div className="intro" onPointerDown={() => audio.init()}>
       <SceneCanvas scene="window" phase={0} motion={!s.settings.reduceMotion} fragmentFound={s.fragments.includes('window')} onFragment={onFragment} onChar={onChar} />
-      <div className="intro-top"><LangToggle /><button className="snd" onClick={() => { audio.init(); dispatch({ type: 'settings', patch: { muted: !s.settings.muted } }); }} aria-label={s.settings.muted ? t('musicOff') : t('musicOn')}><PixelIcon glyph={s.settings.muted ? '🔇' : '🎵'} size={24} /></button></div>
+      <div className="intro-top"><LangToggle /><button className="snd" onClick={() => { audio.init(); dispatch({ type: 'settings', patch: { muted: !s.settings.muted } }); }} aria-label={s.settings.muted ? t('musicOff') : t('musicOn')}><PixelIcon icon={s.settings.muted ? 'mute' : 'music'} size={24} /></button></div>
       <div className="intro-center">
         <h1 className="logo"><span>{t('appTitle')}</span></h1>
         <p className="tagline">{t('tagline')}</p>
       </div>
       <div className="intro-lines pxbox" onClick={advance} role="button" tabIndex={0} onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && advance()}>
         <p className="cur-line"><Typewriter key={i + ':' + typed} text={l(lines[i])} speed={typed ? 'instant' : s.settings.textSpeed} onDone={() => setTyped(true)} /></p>
-        <div className="dialog-nav"><span className="dots">{lines.map((_, k) => <i key={k} className={k <= i ? 'on' : ''} />)}</span>{!allShown && <span className="more blink">▼</span>}</div>
+        <div className="dialog-nav"><span className="dots">{lines.map((_, k) => <i key={k} className={k <= i ? 'on' : ''} />)}</span>{!allShown && <span className="more blink"><Tri d="down" /></span>}</div>
       </div>
       <div className={'intro-actions ' + (allShown ? 'show' : '')}>
-        <Btn kind="primary" onClick={() => { audio.init(); dispatch({ type: 'lang', lang: s.lang }); onStart(); }} sound="select">{hasSave ? t('continue') : t('start')} ▶</Btn>
-        <p className="muted small">🎧 {t('bestWithSound')}</p>
+        <Btn kind="primary" onClick={() => { audio.init(); dispatch({ type: 'lang', lang: s.lang }); onStart(); }} sound="select">{hasSave ? t('continue') : t('start')} <Tri /></Btn>
+        <p className="muted small"><PixelIcon icon="headphones" size={16} /> {t('bestWithSound')}</p>
       </div>
     </div>
   );
@@ -90,8 +90,8 @@ export function JourneyMap({ onPlay, onResult, onFragment, onChar }: { onPlay: (
           <h1>{t('journeyTitle')}</h1>
           <p>{t('journeySub')}</p>
           <div className="stats">
-            <span>📖 {t('statChapters', { n: doneN })}</span><span>💬 {t('statAnswers', { n: answered })}</span>
-            <span>🌷 {t('statFlowers', { n: s.flowers.length })}</span><span>⭐ {t('statStars', { n: s.fragments.length })}</span>
+            <span><PixelIcon icon="book" size={16} /> {t('statChapters', { n: doneN })}</span><span><PixelIcon icon="speech" size={16} /> {t('statAnswers', { n: answered })}</span>
+            <span><PixelIcon icon="tulip" size={16} /> {t('statFlowers', { n: s.flowers.length })}</span><span><PixelIcon icon="star" size={16} /> {t('statStars', { n: s.fragments.length })}</span>
           </div>
           <div className="progress"><i style={{ width: `${doneN * 5}%` }} /></div>
         </div>
@@ -103,7 +103,7 @@ export function JourneyMap({ onPlay, onResult, onFragment, onChar }: { onPlay: (
               <li key={c.id}>
                 <button className={'stamp ' + (done ? 'done ' : '') + (open ? '' : 'locked ') + (nextUp?.id === c.id ? 'next' : '')} disabled={!open} onClick={() => { audio.sfx('select'); setPick(c.id); }}
                   aria-label={`${t('chapterN', { n: c.num })}: ${l(c.title)}`}>
-                  <span className="thumb">{open ? <img src={sceneThumb(c.scene, 0, false)} alt="" /> : <span className="lock">🔒</span>}</span>
+                  <span className="thumb">{open ? <img src={sceneThumb(c.scene, 0, false)} alt="" /> : <span className="lock"><PixelIcon icon="lock" size={32} /></span>}</span>
                   <span className="n">{c.num}</span>
                   <span className="ttl">{open ? l(c.title) : t('locked')}</span>
                   {done && <span className="badge"><FlowerImg f={f} size={18} /></span>}
@@ -114,7 +114,7 @@ export function JourneyMap({ onPlay, onResult, onFragment, onChar }: { onPlay: (
           })}
         </ol>
         <div className="j-end">
-          <Btn kind="primary" disabled={!canResult} onClick={onResult} sound="select">🔮 {t('seeResult')}</Btn>
+          <Btn kind="primary" disabled={!canResult} onClick={onResult} sound="select"><PixelIcon icon="orb" size={16} /> {t('seeResult')}</Btn>
           {!canResult && <p className="muted small">{t('resultLockedHint', { n: 5 - doneN })}</p>}
         </div>
       </div>
@@ -130,7 +130,7 @@ export function JourneyMap({ onPlay, onResult, onFragment, onChar }: { onPlay: (
               <div className="progress"><i style={{ width: `${st?.done ? 100 : Math.round(((st?.step ?? 0) / steps.length) * 100)}%` }} /></div>
               <div className="row gap wrap end mt">
                 {(st?.done || (st?.step ?? 0) > 0) && <Btn kind="ghost" onClick={() => setConfirm(ch.id)}>{t('replay')}</Btn>}
-                <Btn kind="primary" sound="select" onClick={() => { setPick(null); onPlay(ch.id); }}>{st?.done ? t('revisit') : (st?.step ?? 0) > 0 ? t('resume') : t('begin')} ▶</Btn>
+                <Btn kind="primary" sound="select" onClick={() => { setPick(null); onPlay(ch.id); }}>{st?.done ? t('revisit') : (st?.step ?? 0) > 0 ? t('resume') : t('begin')} <Tri /></Btn>
               </div>
             </>; })()}
         </Modal>
@@ -157,7 +157,7 @@ export function Settings({ onClose, onNewJourney, onReset }: { onClose: () => vo
         <div className="seg">{(['slow', 'normal', 'fast', 'instant'] as const).map(k => <button key={k} className={st.textSpeed === k ? 'on' : ''} onClick={() => set({ textSpeed: k })}>{t(k === 'slow' ? 'speedSlow' : k === 'normal' ? 'speedNormal' : k === 'fast' ? 'speedFast' : 'speedInstant')}</button>)}</div>
       </div>
       <p className="muted small">{t('keyboardHelp')}</p>
-      <p className="muted small">🔒 {t('privacy')} {t('about')}</p>
+      <p className="muted small"><PixelIcon icon="lock" size={16} /> {t('privacy')} {t('about')}</p>
       <div className="row gap wrap end mt">
         <Btn kind="soft" onClick={() => setConfirm('new')}>{t('newJourney')}</Btn>
         <Btn kind="danger" onClick={() => setConfirm('reset')}>{t('restart')}</Btn>
@@ -176,7 +176,7 @@ export function PlaceView({ scene, onLeave, onFragment, onChar }: { scene: Scene
       <SceneCanvas scene={scene} phase={phase} motion={!s.settings.reduceMotion} fragmentFound={s.fragments.includes(scene)} onFragment={onFragment} onChar={onChar} onPet={() => audio.sfx('meow')} />
       <div className="place-bar pxbox">
         <b>{l(SCENES[scene].name)}</b>
-        <Btn small kind="soft" onClick={() => setPhase(phase ? 0 : 1)}>{phase ? '☀' : '☾'}</Btn>
+        <Btn small kind="soft" onClick={() => setPhase(phase ? 0 : 1)}><PixelIcon icon={phase ? 'sun' : 'moon'} size={16} /></Btn>
         <Btn small kind="primary" onClick={onLeave} sound="back">{t('leave')}</Btn>
       </div>
     </div>

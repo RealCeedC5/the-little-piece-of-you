@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import type { Answer, Option, Question } from '../../types';
 import { useI18n } from '../../i18n';
-import { PixelIcon } from '../ui';
+import { PixelIcon, Tri } from '../ui';
 import { audio } from '../../audio/AudioManager';
 
 export interface IProps { q: Question; value: Answer | undefined; onChange: (v: Answer) => void }
@@ -23,7 +23,7 @@ export function Choice({ q, value, onChange }: IProps) {
   return <div className="opts" role="radiogroup">
     {q.options!.map((o, i) => (
       <button key={o.id} role="radio" aria-checked={v === o.id} className={'opt ' + (v === o.id ? 'on' : '')} onClick={() => { audio.sfx('select'); onChange(o.id); }}>
-        <span className="key">{i + 1}</span>{o.icon && <PixelIcon glyph={o.icon} size={28} />}<span>{l(o.label)}</span>
+        <span className="key">{i + 1}</span>{o.icon && <PixelIcon icon={o.icon} size={28} />}<span>{l(o.label)}</span>
       </button>))}
   </div>;
 }
@@ -32,7 +32,7 @@ export function Dilemma({ q, value, onChange }: IProps) {
   const { l, lang } = useI18n(); const v = sel(value); const [a, b] = q.options!;
   const card = (o: Option, i: number) => (
     <button role="radio" aria-checked={v === o.id} className={'dcard ' + (v === o.id ? 'on' : '')} onClick={() => { audio.sfx('select'); onChange(o.id); }}>
-      <span className="key">{i + 1}</span><PixelIcon glyph={o.icon} size={56} /><span>{l(o.label)}</span>
+      <span className="key">{i + 1}</span><PixelIcon icon={o.icon} size={56} /><span>{l(o.label)}</span>
     </button>);
   return <div className="dilemma" role="radiogroup">{card(a, 0)}<span className="or">{lang === 'th' ? 'หรือ' : 'or'}</span>{card(b, 1)}</div>;
 }
@@ -44,7 +44,7 @@ export function Multi({ q, value, onChange }: IProps) {
     <div className="chips">
       {q.options!.map((o, i) => (
         <button key={o.id} aria-pressed={cur.includes(o.id)} className={'chip ' + (cur.includes(o.id) ? 'on' : '')} onClick={() => toggle(o.id)}>
-          {o.icon && <PixelIcon glyph={o.icon} size={24} />}<span>{l(o.label)}</span>{i < 9 && <span className="key sm">{i + 1}</span>}
+          {o.icon && <PixelIcon icon={o.icon} size={24} />}<span>{l(o.label)}</span>{i < 9 && <span className="key sm">{i + 1}</span>}
         </button>))}
     </div>
   </>;
@@ -55,7 +55,7 @@ export function ImageGrid({ q, value, onChange }: IProps) {
   return <div className={'tiles ' + (q.options!.length > 8 ? 'many' : '')} role="radiogroup">
     {q.options!.map((o, i) => (
       <button key={o.id} role="radio" aria-checked={v === o.id} className={'tile ' + (v === o.id ? 'on' : '')} onClick={() => { audio.sfx('select'); onChange(o.id); }}>
-        {o.icon ? <PixelIcon glyph={o.icon} size={44} /> : <span className="sw" style={{ background: o.color }} />}
+        {o.icon ? <PixelIcon icon={o.icon} size={44} /> : <span className="sw" style={{ background: o.color }} />}
         <span>{l(o.label)}</span>{i < 9 && <span className="key sm">{i + 1}</span>}
       </button>))}
   </div>;
@@ -107,9 +107,9 @@ export function Rank({ q, value, onChange }: IProps) {
       <li key={id} draggable className={over === i ? 'over' : ''}
         onDragStart={() => (drag.current = i)} onDragOver={e => { e.preventDefault(); setOver(i); }} onDragLeave={() => setOver(null)}
         onDrop={() => { const from = drag.current; setOver(null); if (from === null || from === i) return; const n = [...order]; const [m] = n.splice(from, 1); n.splice(i, 0, m); audio.sfx('place'); onChange(n); }}>
-        <span className="num">{i + 1}</span>{o.icon && <PixelIcon glyph={o.icon} size={24} />}<span className="lbl">{l(o.label)}</span>
-        <button onClick={() => move(i, -1)} disabled={i === 0} aria-label={t('rankUp')}>▲</button>
-        <button onClick={() => move(i, 1)} disabled={i === order.length - 1} aria-label={t('rankDown')}>▼</button>
+        <span className="num">{i + 1}</span>{o.icon && <PixelIcon icon={o.icon} size={24} />}<span className="lbl">{l(o.label)}</span>
+        <button onClick={() => move(i, -1)} disabled={i === 0} aria-label={t('rankUp')}><Tri d="up" /></button>
+        <button onClick={() => move(i, 1)} disabled={i === order.length - 1} aria-label={t('rankDown')}><Tri d="down" /></button>
       </li>); })}
   </ol>;
 }
@@ -121,7 +121,7 @@ export function Memory({ q, value, onChange }: IProps) {
     <div className="polaroids">
       {q.options!.map((o, i) => (
         <button key={o.id} aria-pressed={cur.includes(o.id)} className={'polaroid ' + (cur.includes(o.id) ? 'on' : '')} style={{ ['--r' as any]: ((i * 37) % 7 - 3) + 'deg' }} onClick={() => toggle(o.id)}>
-          <span className="pic"><PixelIcon glyph={o.icon} size={40} /></span><span className="cap">{l(o.label)}</span>
+          <span className="pic"><PixelIcon icon={o.icon} size={40} /></span><span className="cap">{l(o.label)}</span>
         </button>))}
     </div>
   </>;
@@ -134,7 +134,7 @@ export function Scenario({ q, value, onChange }: IProps) {
     <div className="dialog-opts" role="radiogroup">
       {q.options!.map((o, i) => (
         <button key={o.id} role="radio" aria-checked={v === o.id} className={'dopt ' + (v === o.id ? 'on' : '')} onClick={() => { audio.sfx('select'); onChange(o.id); }}>
-          <span className="arrow">{v === o.id ? '▶' : '▷'}</span><span className="key sm">{i + 1}</span><span>{l(o.label)}</span>
+          <span className="arrow"><Tri hollow={v !== o.id} /></span><span className="key sm">{i + 1}</span><span>{l(o.label)}</span>
         </button>))}
     </div>
   </>;
@@ -148,7 +148,7 @@ export function ObjectShelf({ q, value, onChange }: IProps) {
       <div className="shelf" key={r}>
         {row.map((o, i) => (
           <button key={o.id} className={'obj ' + (v === o.id ? 'on' : '')} onClick={() => { audio.sfx('select'); onChange(o.id); }} aria-pressed={v === o.id} title={l(o.label)}>
-            <PixelIcon glyph={o.icon} size={44} /><span className="key sm">{r * 4 + i + 1}</span>
+            <PixelIcon icon={o.icon} size={44} /><span className="key sm">{r * 4 + i + 1}</span>
           </button>))}
       </div>))}
     <p className="obj-label">{chosen ? l(chosen.label) : '…'}</p>

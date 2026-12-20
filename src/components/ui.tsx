@@ -1,47 +1,20 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useI18n } from '../i18n';
 import { audio } from '../audio/AudioManager';
+import { iconURL } from '../scenes/icons';
 
-/**
- * Turns any glyph into a crisp pixel sprite: rendered small, alpha-thresholded,
- * color-quantized, then scaled up with nearest-neighbour.
- */
-const iconCache = new Map<string, string | null>();
-function pixelate(glyph: string, size = 16): string | null {
-  if (iconCache.has(glyph)) return iconCache.get(glyph)!;
-  try {
-    const c = document.createElement('canvas'); c.width = size + 2; c.height = size + 2;
-    const g = c.getContext('2d')!;
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = `${size - 2}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Twemoji Mozilla",sans-serif`;
-    g.fillText(glyph, (size + 2) / 2, (size + 2) / 2 + 1);
-    const img = g.getImageData(0, 0, size + 2, size + 2); const d = img.data; let any = 0;
-    for (let i = 0; i < d.length; i += 4) {
-      if (d[i + 3] < 110) { d[i + 3] = 0; continue; }
-      any++; d[i + 3] = 255;
-      for (let k = 0; k < 3; k++) d[i + k] = Math.min(255, Math.round(d[i + k] / 24) * 24 + 8);
-    }
-    // 1px outline for a sprite-like edge
-    const out = new Uint8ClampedArray(d); const w = size + 2;
-    for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) {
-      const i = (y * w + x) * 4; if (d[i + 3]) continue;
-      const n = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const xx = x + dx, yy = y + dy; return xx >= 0 && yy >= 0 && xx < w && yy < w && d[(yy * w + xx) * 4 + 3]; });
-      if (n) { out[i] = 43; out[i + 1] = 34; out[i + 2] = 56; out[i + 3] = 200; }
-    }
-    if (any < 6) { iconCache.set(glyph, null); return null; }
-    g.putImageData(new ImageData(out, w, w), 0, 0);
-    const url = c.toDataURL(); iconCache.set(glyph, url); return url;
-  } catch { iconCache.set(glyph, null); return null; }
+export const pixelIconURL = (name: string) => iconURL(name);
+
+/** One of the game's own pixel-art icons, scaled by whole pixels so it stays crisp. */
+export function PixelIcon({ icon, size = 32, className }: { icon?: string; size?: number; className?: string }) {
+  const url = useMemo(() => (icon ? iconURL(icon) : null), [icon]);
+  if (!icon || !url) return null;
+  const px = Math.max(16, Math.round(size / 16) * 16);
+  return <img src={url} width={px} height={px} className={'picon ' + (className ?? '')} alt="" aria-hidden="true" draggable={false} />;
 }
 
-export const pixelIconURL = (glyph: string) => pixelate(glyph);
-
-export function PixelIcon({ glyph, size = 32, className }: { glyph?: string; size?: number; className?: string }) {
-  const url = useMemo(() => (glyph ? pixelate(glyph) : null), [glyph]);
-  if (!glyph) return null;
-  if (!url) return <span className={'picon-fallback ' + (className ?? '')} style={{ fontSize: size * 0.8 }} aria-hidden="true">{glyph}</span>;
-  return <img src={url} width={size} height={size} className={'picon ' + (className ?? '')} alt="" aria-hidden="true" draggable={false} />;
-}
+/** Small pixel triangle used for arrows (no font glyphs). */
+export const Tri = ({ d = 'right', hollow }: { d?: 'right' | 'left' | 'up' | 'down'; hollow?: boolean }) => <i className={`tri ${d} ${hollow ? 'hollow' : ''}`} aria-hidden="true" />;
 
 export function Btn({ children, onClick, kind = 'plain', disabled, small, title, className, sound = 'click', type = 'button' }:
   { children: ReactNode; onClick?: () => void; kind?: 'plain' | 'primary' | 'ghost' | 'soft' | 'danger'; disabled?: boolean; small?: boolean; title?: string; className?: string; sound?: 'click' | 'select' | 'back' | 'page' | null; type?: 'button' | 'submit' }) {
@@ -88,7 +61,7 @@ export function Toasts({ items }: { items: Toast[] }) {
     <div className="toasts" aria-live="polite">
       {items.map(x => (
         <div key={x.id} className="toast pxbox">
-          <PixelIcon glyph={x.icon} size={32} />
+          <PixelIcon icon={x.icon} size={32} />
           <div><b>{x.title}</b><span>{x.text}</span></div>
         </div>
       ))}

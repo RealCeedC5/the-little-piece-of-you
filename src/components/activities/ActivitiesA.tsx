@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { L, MoodId } from '../../types';
 import { useI18n } from '../../i18n';
-import { Btn, PixelIcon } from '../ui';
+import { Btn, PixelIcon, Tri } from '../ui';
 import { audio, type Layers } from '../../audio/AudioManager';
 import { BUCKET_SUGGESTIONS, LOVE_SUGGESTIONS, PERSONAL_OBJECTS, SCRAP_FRAMES, SCRAP_STICKERS, SMILE_SUGGESTIONS } from '../../content/activities';
 
@@ -21,7 +21,7 @@ export function LetterActivity({ data, save, kind }: ActProps & { kind: 'younger
   const opts = [['oneYear', t('inOneYear')], ['fiveYears', t('inFiveYears')], ['tenYears', t('inTenYears')], ['whenever', t('whenINeedIt')]] as const;
   if (kind === 'future' && d.sealed) return (
     <div className="sealed">
-      <div className="envelope"><span className="wax">♥</span></div>
+      <div className="envelope"><span className="wax"><PixelIcon icon="heart" size={16} /></span></div>
       <p><b>{t('sealed')}</b> · {t('openOn')}: {opts.find(o => o[0] === d.openOn)?.[1]}</p>
       <Btn onClick={() => setD({ ...d, sealed: false })}>{t('open')}</Btn>
     </div>
@@ -48,8 +48,8 @@ export function LetterActivity({ data, save, kind }: ActProps & { kind: 'younger
 
 // ───────── My soundtrack ─────────
 const MOOD_KEYS: [MoodId, 'moodNostalgic' | 'moodAmbient' | 'moodAcoustic' | 'moodDreamy' | 'moodLofi' | 'moodMagical' | 'moodHopeful' | 'moodRainy', string][] = [
-  ['nostalgic', 'moodNostalgic', '🎹'], ['ambient', 'moodAmbient', '🌫️'], ['acoustic', 'moodAcoustic', '🎸'], ['dreamy', 'moodDreamy', '🌌'],
-  ['lofi', 'moodLofi', '📻'], ['magical', 'moodMagical', '✨'], ['hopeful', 'moodHopeful', '🌅'], ['rainy', 'moodRainy', '🌧️'],
+  ['nostalgic', 'moodNostalgic', 'piano'], ['ambient', 'moodAmbient', 'fog'], ['acoustic', 'moodAcoustic', 'guitar'], ['dreamy', 'moodDreamy', 'galaxy'],
+  ['lofi', 'moodLofi', 'radio'], ['magical', 'moodMagical', 'sparkle'], ['hopeful', 'moodHopeful', 'sunset'], ['rainy', 'moodRainy', 'rain'],
 ];
 export function Soundtrack({ data, save }: ActProps) {
   const { t } = useI18n();
@@ -60,15 +60,15 @@ export function Soundtrack({ data, save }: ActProps) {
   return (
     <div className="soundtrack">
       <h4>{t('mood')}</h4>
-      <div className="tiles small">{MOOD_KEYS.map(([id, key, icon]) => <button key={id} className={'tile ' + (d.mood === id ? 'on' : '')} onClick={() => { audio.sfx('select'); setD({ ...d, mood: id }); }}><PixelIcon glyph={icon} size={32} /><span>{t(key)}</span></button>)}</div>
+      <div className="tiles small">{MOOD_KEYS.map(([id, key, icon]) => <button key={id} className={'tile ' + (d.mood === id ? 'on' : '')} onClick={() => { audio.sfx('select'); setD({ ...d, mood: id }); }}><PixelIcon icon={icon} size={32} /><span>{t(key)}</span></button>)}</div>
       <h4>{t('tempo')}</h4>
       <input type="range" min={80} max={125} value={Math.round(d.tempo * 100)} onChange={e => setD({ ...d, tempo: Number(e.target.value) / 100 })} style={{ ['--v' as any]: ((d.tempo * 100 - 80) / 45 * 100) + '%' }} aria-label={t('tempo')} />
       <h4>{t('layers')}</h4>
-      <div className="chips">{L.map(([k, lab]) => <button key={k} className={'chip ' + (d.layers[k] ? 'on' : '')} onClick={() => setD({ ...d, layers: { ...d.layers, [k]: !d.layers[k] } })}>{d.layers[k] ? '♪ ' : ''}{lab}</button>)}</div>
+      <div className="chips">{L.map(([k, lab]) => <button key={k} className={'chip ' + (d.layers[k] ? 'on' : '')} onClick={() => setD({ ...d, layers: { ...d.layers, [k]: !d.layers[k] } })}>{d.layers[k] && <PixelIcon icon="music" size={16} />}{lab}</button>)}</div>
       <h4>{t('trackName')}</h4>
       <input className="field" maxLength={60} value={d.name} placeholder={t('trackPlaceholder')} onChange={e => setD({ ...d, name: e.target.value })} />
       <div className="row gap wrap mt">
-        <Btn kind={playing ? 'soft' : 'primary'} onClick={() => { if (playing) { setPlaying(false); audio.stopMusic(); } else setPlaying(true); }}>{playing ? '■ ' + t('stop') : '▶ ' + t('play')}</Btn>
+        <Btn kind={playing ? 'soft' : 'primary'} onClick={() => { if (playing) { setPlaying(false); audio.stopMusic(); } else setPlaying(true); }}>{playing ? <><i className="sq" aria-hidden="true" /> {t('stop')}</> : <><Tri /> {t('play')}</>}</Btn>
         <Btn kind={d.theme ? 'soft' : 'plain'} onClick={() => { audio.sfx('chime'); setD({ ...d, theme: true }); }}>{d.theme ? '✓ ' : ''}{t('useAsTheme')}</Btn>
       </div>
       {d.theme && <p className="saved-note">{t('themeSet')}</p>}
@@ -87,7 +87,7 @@ export function FiveLoves({ data, save }: ActProps) {
       <div className="loves">
         {d.items.map((v: string, i: number) => (
           <label key={i} className={'love ' + (v.trim() ? 'full' : '')}>
-            <span className="heart-ico">{v.trim() ? '♥' : '♡'}</span>
+            <span className="heart-ico"><PixelIcon icon={v.trim() ? 'heart' : 'heartOutline'} size={32} /></span>
             <input className="field" maxLength={80} value={v} placeholder={t('lovePlaceholder')} onChange={e => set(i, e.target.value)} onBlur={() => v.trim() && audio.sfx('pop')} />
           </label>))}
       </div>
@@ -109,14 +109,14 @@ export function Scrapbook({ data, save }: ActProps) {
         {d.items.length === 0 && <p className="muted center">{t('noScrapbook')}</p>}
         {d.items.map(it => (
           <div key={it.id} className="scrap" style={{ ['--r' as any]: it.rot + 'deg', background: it.frame }}>
-            <span className="tape" /><span className="pic"><PixelIcon glyph={it.sticker} size={44} /></span><span className="cap">{it.caption}</span>
+            <span className="tape" /><span className="pic"><PixelIcon icon={it.sticker} size={44} /></span><span className="cap">{it.caption}</span>
             <button className="del" onClick={() => setD({ ...d, items: d.items.filter(x => x.id !== it.id) })} aria-label={t('delete')}>✕</button>
           </div>))}
       </div>
       <div className="add-box pxbox">
         <h4>{t('addPolaroid')}</h4>
         <p className="lbl">{t('sticker')}</p>
-        <div className="sticker-row">{SCRAP_STICKERS.map(s => <button key={s} className={'stk ' + (s === sticker ? 'on' : '')} onClick={() => setSticker(s)}><PixelIcon glyph={s} size={26} /></button>)}</div>
+        <div className="sticker-row">{SCRAP_STICKERS.map(s => <button key={s} className={'stk ' + (s === sticker ? 'on' : '')} onClick={() => setSticker(s)}><PixelIcon icon={s} size={26} /></button>)}</div>
         <p className="lbl">{t('frame')}</p>
         <div className="row gap">{SCRAP_FRAMES.map(c => <button key={c} className={'dot ' + (c === frame ? 'on' : '')} style={{ background: c }} onClick={() => setFrame(c)} aria-label={c} />)}</div>
         <p className="lbl">{t('caption')}</p>
@@ -137,14 +137,14 @@ export function SmileJar({ data, save }: ActProps) {
       <div className="jar">
         <div className="lid" />
         <div className="glass">
-          {d.items.map((s, i) => <span key={i} className="jstar" title={s} style={{ left: `${10 + ((i * 37) % 78)}%`, bottom: `${6 + Math.floor(i / 6) * 12 + ((i * 13) % 8)}%`, ['--d' as any]: (i % 5) * 0.4 + 's' }}>★</span>)}
+          {d.items.map((s, i) => <span key={i} className="jstar" title={s} style={{ left: `${10 + ((i * 37) % 78)}%`, bottom: `${6 + Math.floor(i / 6) * 12 + ((i * 13) % 8)}%`, ['--d' as any]: (i % 5) * 0.4 + 's' }}><PixelIcon icon="star" size={16} /></span>)}
         </div>
       </div>
       <div className="jar-side">
         <p className="counter">{t('smilesInJar', { n: d.items.length })}</p>
         <div className="row gap"><input className="field" maxLength={80} value={v} placeholder={t('smilePlaceholder')} onChange={e => setV(e.target.value)} onKeyDown={e => e.key === 'Enter' && add(v)} /><Btn kind="primary" onClick={() => add(v)}>{t('addSmile')}</Btn></div>
         <div className="chips mt">{SMILE_SUGGESTIONS.map((s, i) => <button key={i} className="chip" onClick={() => add(l(s))}>+ {l(s)}</button>)}</div>
-        <ul className="smile-list">{d.items.map((s, i) => <li key={i}>★ {s} <button onClick={() => setD({ ...d, items: d.items.filter((_, j) => j !== i) })} aria-label={t('delete')}>✕</button></li>)}</ul>
+        <ul className="smile-list">{d.items.map((s, i) => <li key={i}><span><PixelIcon icon="star" size={16} /> {s}</span> <button onClick={() => setD({ ...d, items: d.items.filter((_, j) => j !== i) })} aria-label={t('delete')}>✕</button></li>)}</ul>
       </div>
     </div>
   );
@@ -184,10 +184,10 @@ export function PersonalObjects({ data, save }: ActProps) {
   return (
     <div>
       <p className="hint">{t('chooseThree')}</p>
-      <div className="tiles small">{PERSONAL_OBJECTS.map(o => <button key={o.id} className={'tile ' + (d.picks.includes(o.id) ? 'on' : '')} onClick={() => toggle(o.id)}><PixelIcon glyph={o.icon} size={36} /><span>{l(o.label)}</span></button>)}</div>
+      <div className="tiles small">{PERSONAL_OBJECTS.map(o => <button key={o.id} className={'tile ' + (d.picks.includes(o.id) ? 'on' : '')} onClick={() => toggle(o.id)}><PixelIcon icon={o.icon} size={36} /><span>{l(o.label)}</span></button>)}</div>
       <div className="memory-box pxbox">
         <h4>{t('yourBox')}</h4>
-        {d.picks.map(id => { const o = PERSONAL_OBJECTS.find(x => x.id === id)!; return <div key={id} className="box-item"><PixelIcon glyph={o.icon} size={40} /><div><b>{l(o.label)}</b><p>{l(o.note)}</p></div></div>; })}
+        {d.picks.map(id => { const o = PERSONAL_OBJECTS.find(x => x.id === id)!; return <div key={id} className="box-item"><PixelIcon icon={o.icon} size={40} /><div><b>{l(o.label)}</b><p>{l(o.note)}</p></div></div>; })}
         {Array.from({ length: 3 - d.picks.length }).map((_, i) => <div key={i} className="box-item empty">?</div>)}
       </div>
     </div>

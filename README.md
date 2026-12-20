@@ -5,11 +5,8 @@ A bilingual (Thai / English) pixel-art self-discovery story game, built with Rea
 Everything you see and hear is generated in the browser:
 
 - **22 animated pixel scenes** are drawn with code on a 320×180 canvas and scaled up crisply.
+- **About 230 pixel-art icons** are drawn with code on a 16×16 grid (`src/scenes/icons.ts`). The game uses no emoji or icon fonts.
 - **8 music moods and 11 ambiences** are synthesized live with the Web Audio API. There are no audio files and nothing copyrighted.
-
-## Play it
-
-`docs/index.html` is a ready-built, single-file copy of the game. Open it in a browser, or turn on GitHub Pages for this repo (Settings → Pages → Deploy from a branch → `main` / `docs`).
 
 ## Run it
 
@@ -17,7 +14,7 @@ Everything you see and hear is generated in the browser:
 npm install
 npm run dev            # local dev server
 npm run build          # multi-file build → dist/
-npm run build:single   # one self-contained index.html → dist-single/ (copy it to docs/ to update the Pages build)
+npm run build:single   # one self-contained index.html → dist-single/
 ```
 
 Fonts load from Google Fonts (Pixelify Sans for Latin text, Mali for Thai). Progress autosaves to `localStorage`.

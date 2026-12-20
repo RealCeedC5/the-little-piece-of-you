@@ -14,7 +14,7 @@ import { Results } from './components/Results';
 import { Journal } from './components/Journal';
 import { Intro, JourneyMap, Settings, Hud, PlaceView } from './components/Screens';
 import { ActivityModal } from './components/activities';
-import { Toasts, Typewriter, type Toast } from './components/ui';
+import { Toasts, Typewriter, Tri, type Toast } from './components/ui';
 
 export type Screen =
   | { name: 'intro' } | { name: 'map' } | { name: 'chapter'; id: string }
@@ -87,10 +87,10 @@ export function App({ initialScreen, onSnapshot }: { initialScreen?: Screen; onS
   const onFragment = useCallback((scene: SceneId) => {
     const before = sRef.current.fragments.filter(f => f !== 'stargarden').length;
     dispatch({ type: 'fragment', scene }); audio.sfx('sparkle');
-    toast('⭐', i18n.t('fragmentFound'), i18n.l(FRAGMENT_MESSAGES[scene]));
-    if (scene !== 'stargarden' && before === 9) setTimeout(() => toast('✨', i18n.t('sceneUnlocked'), s.lang === 'th' ? 'สวนดวงดาว' : 'The Star Garden'), 1200);
+    toast('star', i18n.t('fragmentFound'), i18n.l(FRAGMENT_MESSAGES[scene]));
+    if (scene !== 'stargarden' && before === 9) setTimeout(() => toast('sparkle', i18n.t('sceneUnlocked'), s.lang === 'th' ? 'สวนดวงดาว' : 'The Star Garden'), 1200);
   }, [i18n, toast]);
-  const onChar = useCallback(() => { audio.sfx('pop'); dispatch({ type: 'achieve', id: 'friendly' }); if (!sRef.current.achievements.friendly) toast('💗', i18n.t('achievementUnlocked'), i18n.l(ACHIEVEMENTS.find(a => a.id === 'friendly')!.title)); }, [i18n, toast]);
+  const onChar = useCallback(() => { audio.sfx('pop'); dispatch({ type: 'achieve', id: 'friendly' }); if (!sRef.current.achievements.friendly) toast('heart', i18n.t('achievementUnlocked'), i18n.l(ACHIEVEMENTS.find(a => a.id === 'friendly')!.title)); }, [i18n, toast]);
 
   // Esc opens settings
   useEffect(() => {
@@ -140,7 +140,7 @@ function Finale({ onDone }: { onDone: () => void }) {
         <SceneCanvas scene="starhill" phase={1} motion={!s.settings.reduceMotion} />
         <div className="dialog pxbox" onClick={next} role="button" tabIndex={0} aria-label={t('next')}>
           <p className="story-text"><Typewriter key={i + ':' + typed} text={l(lines[i])} speed={typed ? 'instant' : s.settings.textSpeed} onDone={() => setTyped(true)} /></p>
-          <div className="dialog-nav"><span className="dots">{lines.map((_, k) => <i key={k} className={k <= i ? 'on' : ''} />)}</span><span className={'more ' + (typed ? 'blink' : '')}>▼</span></div>
+          <div className="dialog-nav"><span className="dots">{lines.map((_, k) => <i key={k} className={k <= i ? 'on' : ''} />)}</span><span className={'more ' + (typed ? 'blink' : '')}><Tri d="down" /></span></div>
         </div>
       </div>
     </div>

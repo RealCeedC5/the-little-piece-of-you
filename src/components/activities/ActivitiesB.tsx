@@ -32,11 +32,11 @@ export function DreamRoom({ data, save }: ActProps) {
     <div>
       <div className="room" style={{ ['--wall' as any]: d.wall, ['--floor' as any]: d.floor }}>
         {Array.from({ length: RC * RR }).map((_, i) => { const it = ROOM_ITEMS.find(x => x.id === d.cells[i]); return (
-          <button key={i} className={'cell ' + (Math.floor(i / RC) >= 3 ? 'fl' : 'wl')} onClick={() => tap(i)} aria-label={it ? l(it.label) : `${i}`}>{it && <PixelIcon glyph={it.icon} size={36} />}</button>); })}
+          <button key={i} className={'cell ' + (Math.floor(i / RC) >= 3 ? 'fl' : 'wl')} onClick={() => tap(i)} aria-label={it ? l(it.label) : `${i}`}>{it && <PixelIcon icon={it.icon} size={36} />}</button>); })}
       </div>
       <p className="hint">{t('tapToPlace')}</p>
       <h4>{t('furniture')}</h4>
-      <div className="sticker-row">{ROOM_ITEMS.map(it => <button key={it.id} className={'stk ' + (tool === it.id ? 'on' : '')} onClick={() => setTool(it.id)} title={l(it.label)}><PixelIcon glyph={it.icon} size={28} /></button>)}</div>
+      <div className="sticker-row">{ROOM_ITEMS.map(it => <button key={it.id} className={'stk ' + (tool === it.id ? 'on' : '')} onClick={() => setTool(it.id)} title={l(it.label)}><PixelIcon icon={it.icon} size={28} /></button>)}</div>
       <div className="row gap wrap mt">
         <span className="lbl">{t('walls')}</span>{ROOM_WALLS.map(c => <button key={c} className={'dot ' + (d.wall === c ? 'on' : '')} style={{ background: c }} onClick={() => setD({ ...d, wall: c })} aria-label={c} />)}
       </div>
@@ -61,15 +61,15 @@ export function Garden({ data, save }: ActProps) {
     else if (!p.seed) { plots[i] = { seed: tool, stage: 0 }; audio.sfx('place'); }
     setD({ ...d, plots });
   };
-  const stageIcon = (p: Plot) => !p.seed ? '' : p.stage === 0 ? '🫘' : p.stage === 1 ? '🌱' : p.stage === 2 ? '🌿' : SEEDS.find(s => s.id === p.seed)!.icon;
+  const stageIcon = (p: Plot) => !p.seed ? '' : p.stage === 0 ? 'seed' : p.stage === 1 ? 'sprout' : p.stage === 2 ? 'herb' : SEEDS.find(s => s.id === p.seed)!.icon;
   return (
     <div>
-      <div className="plots">{d.plots.map((p, i) => <button key={i} className={'plot ' + (p.stage >= 3 ? 'bloom' : '')} onClick={() => tap(i)} aria-label={p.seed ? l(SEEDS.find(s => s.id === p.seed)!.label) : t('plots')}>{p.seed && <PixelIcon glyph={stageIcon(p)} size={p.stage >= 3 ? 44 : 32} />}{p.seed && p.stage < 3 && <span className="drops">{'💧'.repeat(p.stage)}</span>}</button>)}</div>
+      <div className="plots">{d.plots.map((p, i) => <button key={i} className={'plot ' + (p.stage >= 3 ? 'bloom' : '')} onClick={() => tap(i)} aria-label={p.seed ? l(SEEDS.find(s => s.id === p.seed)!.label) : t('plots')}>{p.seed && <PixelIcon icon={stageIcon(p)} size={p.stage >= 3 ? 44 : 32} />}{p.seed && p.stage < 3 && <span className="drops">{Array.from({ length: p.stage }, (_, k) => <PixelIcon key={k} icon="drop" size={16} />)}</span>}</button>)}</div>
       <p className="hint">{tool === 'water' ? t('waterHint') : t('pickSeed')}</p>
       <div className="sticker-row">
-        <button className={'stk ' + (tool === 'water' ? 'on' : '')} onClick={() => setTool('water')} title={t('wateringCan')}><PixelIcon glyph="🚿" size={28} /></button>
-        <button className={'stk ' + (tool === 'shovel' ? 'on' : '')} onClick={() => setTool('shovel')} title={t('clear')}><PixelIcon glyph="🧹" size={28} /></button>
-        {SEEDS.map(s => <button key={s.id} className={'stk ' + (tool === s.id ? 'on' : '')} onClick={() => setTool(s.id)} title={l(s.label)}><PixelIcon glyph={s.icon} size={28} /></button>)}
+        <button className={'stk ' + (tool === 'water' ? 'on' : '')} onClick={() => setTool('water')} title={t('wateringCan')}><PixelIcon icon="wateringcan" size={28} /></button>
+        <button className={'stk ' + (tool === 'shovel' ? 'on' : '')} onClick={() => setTool('shovel')} title={t('clear')}><PixelIcon icon="broom" size={28} /></button>
+        {SEEDS.map(s => <button key={s.id} className={'stk ' + (tool === s.id ? 'on' : '')} onClick={() => setTool(s.id)} title={l(s.label)}><PixelIcon icon={s.icon} size={28} /></button>)}
       </div>
     </div>
   );
@@ -111,10 +111,10 @@ export function PixelHome({ data, save }: ActProps) {
       <div className="paint-tools">
         <div className="palette">{PIXEL_PALETTE.map(c => <button key={c} className={'dot sq ' + (c === color ? 'on' : '')} style={{ background: c }} onClick={() => { setColor(c); if (tool === 'eraser') setTool('pencil'); }} aria-label={c} />)}</div>
         <div className="row gap wrap">
-          {(['pencil', 'eraser', 'fill'] as const).map(k => <Btn key={k} small kind={tool === k ? 'primary' : 'plain'} onClick={() => setTool(k)}>{k === 'pencil' ? '✏️ ' : k === 'eraser' ? '⌫ ' : '🪣 '}{t(k)}</Btn>)}
+          {(['pencil', 'eraser', 'fill'] as const).map(k => <Btn key={k} small kind={tool === k ? 'primary' : 'plain'} onClick={() => setTool(k)}><PixelIcon icon={k === 'pencil' ? 'pencil' : k === 'eraser' ? 'eraser' : 'bucket'} size={16} />{t(k)}</Btn>)}
         </div>
         <div className="row gap wrap">
-          <Btn small kind="soft" onClick={() => setD({ ...d, pixels: TEMPLATE.map((c, i) => c || d.pixels[i]) })}>🏠 {t('template')}</Btn>
+          <Btn small kind="soft" onClick={() => setD({ ...d, pixels: TEMPLATE.map((c, i) => c || d.pixels[i]) })}><PixelIcon icon="house" size={16} /> {t('template')}</Btn>
           <Btn small kind="ghost" onClick={() => setD({ ...d, pixels: Array(N * N).fill('') })}>{t('clear')}</Btn>
         </div>
       </div>
@@ -153,18 +153,18 @@ export function ImaginaryWorld({ data, save }: ActProps) {
     <div className="world">
       <div className="world-preview">
         <canvas ref={ref} width={W} height={H} />
-        <div className="beings">{d.beings.map((b, i) => <span key={b} style={{ left: `${22 + i * 26}%`, ['--d' as any]: i * 0.5 + 's' }}><PixelIcon glyph={WORLD_BEINGS.find(x => x.id === b)!.icon} size={40} /></span>)}</div>
+        <div className="beings">{d.beings.map((b, i) => <span key={b} style={{ left: `${22 + i * 26}%`, ['--d' as any]: i * 0.5 + 's' }}><PixelIcon icon={WORLD_BEINGS.find(x => x.id === b)!.icon} size={40} /></span>)}</div>
         <div className="world-title">{d.name || t('worldNamePlaceholder')}</div>
         <div className="world-rule">“{d.custom.trim() || l(WORLD_RULES[d.rule])}”</div>
       </div>
       <h4>{t('worldName')}</h4>
       <input className="field" maxLength={40} value={d.name} placeholder={t('worldNamePlaceholder')} onChange={e => setD({ ...d, name: e.target.value })} />
       <h4>{t('terrain')}</h4>
-      <div className="chips">{WORLD_TERRAINS.map(x => <button key={x.id} className={'chip ' + (d.terrain === x.id ? 'on' : '')} onClick={() => { audio.sfx('select'); setD({ ...d, terrain: x.id }); }}><PixelIcon glyph={x.icon} size={22} />{l(x.label)}</button>)}</div>
+      <div className="chips">{WORLD_TERRAINS.map(x => <button key={x.id} className={'chip ' + (d.terrain === x.id ? 'on' : '')} onClick={() => { audio.sfx('select'); setD({ ...d, terrain: x.id }); }}><PixelIcon icon={x.icon} size={22} />{l(x.label)}</button>)}</div>
       <h4>{t('sky')}</h4>
-      <div className="chips">{WORLD_SKIES.map(x => <button key={x.id} className={'chip ' + (d.sky === x.id ? 'on' : '')} onClick={() => { audio.sfx('select'); setD({ ...d, sky: x.id }); }}><PixelIcon glyph={x.icon} size={22} />{l(x.label)}</button>)}</div>
+      <div className="chips">{WORLD_SKIES.map(x => <button key={x.id} className={'chip ' + (d.sky === x.id ? 'on' : '')} onClick={() => { audio.sfx('select'); setD({ ...d, sky: x.id }); }}><PixelIcon icon={x.icon} size={22} />{l(x.label)}</button>)}</div>
       <h4>{t('beings')}</h4>
-      <div className="chips">{WORLD_BEINGS.map(x => <button key={x.id} className={'chip ' + (d.beings.includes(x.id) ? 'on' : '')} onClick={() => { audio.sfx('select'); toggleBeing(x.id); }}><PixelIcon glyph={x.icon} size={22} />{l(x.label)}</button>)}</div>
+      <div className="chips">{WORLD_BEINGS.map(x => <button key={x.id} className={'chip ' + (d.beings.includes(x.id) ? 'on' : '')} onClick={() => { audio.sfx('select'); toggleBeing(x.id); }}><PixelIcon icon={x.icon} size={22} />{l(x.label)}</button>)}</div>
       <h4>{t('rule')}</h4>
       <div className="chips">{WORLD_RULES.map((r, i) => <button key={i} className={'chip ' + (d.rule === i && !d.custom.trim() ? 'on' : '')} onClick={() => setD({ ...d, rule: i, custom: '' })}>{l(r)}</button>)}</div>
       <input className="field mt" maxLength={100} value={d.custom} placeholder={t('customRule')} onChange={e => setD({ ...d, custom: e.target.value })} />
@@ -202,7 +202,7 @@ export function FictionalWeather({ data, save }: ActProps) {
     <div>
       <div className="weather-preview"><canvas ref={ref} width={W} height={H} /><div className="wp-label"><b>{l(w.label)}</b><span>{l(w.desc)}</span></div></div>
       <p className="hint">{t('pickWeather')}</p>
-      <div className="tiles small">{FICTIONAL_WEATHERS.map(x => <button key={x.id} className={'tile ' + (d.pick === x.id ? 'on' : '') + (hover === x.id ? ' hover' : '')} onMouseEnter={() => setHover(x.id)} onFocus={() => setHover(x.id)} onClick={() => { audio.sfx('sparkle'); setHover(x.id); setD({ ...d, pick: x.id }); }}><PixelIcon glyph={x.icon} size={32} /><span>{l(x.label)}</span></button>)}</div>
+      <div className="tiles small">{FICTIONAL_WEATHERS.map(x => <button key={x.id} className={'tile ' + (d.pick === x.id ? 'on' : '') + (hover === x.id ? ' hover' : '')} onMouseEnter={() => setHover(x.id)} onFocus={() => setHover(x.id)} onClick={() => { audio.sfx('sparkle'); setHover(x.id); setD({ ...d, pick: x.id }); }}><PixelIcon icon={x.icon} size={32} /><span>{l(x.label)}</span></button>)}</div>
     </div>
   );
 }
@@ -219,7 +219,7 @@ export function PeacefulDay({ data, save }: ActProps) {
       <h4>{t('plan')}</h4>
       {DAY_PARTS.map(part => (
         <div key={part.id} className="daypart"><span className="lbl">{l(part.label)}</span>
-          <div className="chips">{part.options.map(o => <button key={o.id} className={'chip ' + ((d as any)[part.id] === o.id ? 'on' : '')} onClick={() => { audio.sfx('select'); setD({ ...d, [part.id]: o.id }); }}><PixelIcon glyph={o.icon} size={22} />{l(o.label)}</button>)}</div>
+          <div className="chips">{part.options.map(o => <button key={o.id} className={'chip ' + ((d as any)[part.id] === o.id ? 'on' : '')} onClick={() => { audio.sfx('select'); setD({ ...d, [part.id]: o.id }); }}><PixelIcon icon={o.icon} size={22} />{l(o.label)}</button>)}</div>
         </div>))}
       {place && <div className="day-summary pxbox">
         <img src={sceneThumb(place.scene as SceneId, 0, true)} alt="" />

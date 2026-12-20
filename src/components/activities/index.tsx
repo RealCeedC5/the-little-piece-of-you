@@ -20,7 +20,7 @@ export function ActivityModal({ id, onClose }: { id: string; onClose: () => void
   if (!a || !Comp) return null;
   return (
     <Modal onClose={onClose} wide label={l(a.title)}>
-      <div className="act-head"><PixelIcon glyph={a.icon} size={44} /><div><h2>{l(a.title)}</h2><p className="muted">{l(a.desc)}</p></div></div>
+      <div className="act-head"><PixelIcon icon={a.icon} size={44} /><div><h2>{l(a.title)}</h2><p className="muted">{l(a.desc)}</p></div></div>
       <div className="act-body"><Comp data={s.activities[id]} save={d => dispatch({ type: 'activity', id, data: d })} close={onClose} /></div>
       <div className="row end mt"><Btn kind="primary" onClick={onClose} sound="select">{t('done')}</Btn></div>
     </Modal>
